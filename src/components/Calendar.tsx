@@ -37,6 +37,37 @@ const SEAT_CATEGORIES = Array.from(new Set(listedCars.map((car) => car.seats))).
   (a, b) => a - b
 );
 
+const getIstToday = () => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(new Date());
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return { year: value('year'), month: value('month'), day: value('day') };
+};
+
+const isPastCalendarDate = (date: Date) => {
+  const today = getIstToday();
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  if (year !== today.year) return year < today.year;
+  if (month !== today.month) return month < today.month;
+  return day < today.day;
+};
+
+const isTodayCalendarDate = (date: Date) => {
+  const today = getIstToday();
+  return (
+    date.getFullYear() === today.year &&
+    date.getMonth() + 1 === today.month &&
+    date.getDate() === today.day
+  );
+};
+
 export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -391,27 +422,43 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
       <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
         {days.map((day, index) => {
           const dateBackgroundColor = getDateBackgroundColor(day.bookings);
+          const past = isPastCalendarDate(day.date);
+          const isToday = isTodayCalendarDate(day.date);
+          const pastChipClass =
+            'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-500 border-gray-400 dark:border-gray-600';
           
           return (
             <div
               key={index}
               onClick={() => handleDateClick(day)}
-              className={`min-h-[92px] sm:min-h-[360px] p-1 sm:p-2 border border-gray-100 dark:border-dark-600 relative transition-all duration-200 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/20 ${
-                day.isCurrentMonth 
-                  ? dateBackgroundColor || 'bg-white dark:bg-dark-800' 
-                  : 'bg-gray-50 dark:bg-dark-700'
+              aria-disabled={past}
+              className={`min-h-[92px] sm:min-h-[360px] p-1 sm:p-2 border overflow-hidden relative transition-all duration-200 ${
+                past
+                  ? 'bg-gray-300 dark:bg-gray-800 border-gray-400 dark:border-gray-700 cursor-pointer hover:bg-gray-400 dark:hover:bg-gray-700'
+                  : `border-gray-100 dark:border-dark-600 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/20 ${
+                      day.isCurrentMonth
+                        ? dateBackgroundColor || 'bg-white dark:bg-dark-800'
+                        : 'bg-gray-50 dark:bg-dark-700'
+                    }`
               } ${
-                day.date.toDateString() === new Date().toDateString()
-                  ? 'ring-2 ring-blue-500 dark:ring-blue-400'
-                  : ''
+                isToday ? 'ring-2 ring-blue-500 dark:ring-blue-400' : ''
               }`}
             >
-              <div className={`text-xs sm:text-sm mb-1 relative z-10 ${
-                day.isCurrentMonth ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'
+              {past && (
+                <div
+                  aria-hidden
+                  className="absolute inset-0 z-20 pointer-events-none"
+                  style={{ backgroundColor: 'rgba(180, 180, 180, 0.72)', filter: 'grayscale(1)' }}
+                />
+              )}
+              <div className={`text-xs sm:text-sm mb-1 relative z-30 ${
+                past
+                  ? 'text-gray-500 dark:text-gray-500'
+                  : day.isCurrentMonth
+                    ? 'text-gray-900 dark:text-white'
+                    : 'text-gray-400 dark:text-gray-500'
               } ${
-                day.date.toDateString() === new Date().toDateString()
-                  ? 'font-bold text-blue-600 dark:text-blue-400'
-                  : ''
+                isToday ? 'font-bold text-blue-600 dark:text-blue-400' : ''
               }`}>
                 {day.date.getDate()}
               </div>
@@ -425,7 +472,11 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
                         <div
                           key={stat.seats}
                           className={`text-[10px] leading-tight font-semibold ${
-                            stat.booked > 0 ? 'text-blue-700 dark:text-blue-300' : 'text-gray-600 dark:text-gray-400'
+                            past
+                              ? 'text-gray-500 dark:text-gray-500'
+                              : stat.booked > 0
+                                ? 'text-blue-700 dark:text-blue-300'
+                                : 'text-gray-600 dark:text-gray-400'
                           }`}
                         >
                           {stat.seats}s {stat.booked}/{stat.available}
@@ -437,7 +488,11 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
                       {availableCars.map((car) => (
                         <div
                           key={`a-${car.id}`}
-                          className="text-[10px] px-1 py-0.5 rounded flex items-center border bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-700"
+                          className={`text-[10px] px-1 py-0.5 rounded flex items-center border ${
+                            past
+                              ? pastChipClass
+                              : 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-700'
+                          }`}
                           title={`${car.name} available`}
                         >
                           <span className="truncate">{car.name}</span>
@@ -450,14 +505,20 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
                         return (
                           <div
                             key={`b-${car.id}`}
-                            className="text-[10px] px-1 py-0.5 rounded flex items-center justify-between border bg-red-100 dark:bg-red-900/70 text-red-900 dark:text-red-100 border-red-300 dark:border-red-700"
+                            className={`text-[10px] px-1 py-0.5 rounded flex items-center justify-between border ${
+                              past
+                                ? pastChipClass
+                                : 'bg-red-100 dark:bg-red-900/70 text-red-900 dark:text-red-100 border-red-300 dark:border-red-700'
+                            }`}
                             title={`${car.name} booked${sameDay ? ' · same day' : ' · multi-day'} · ${car.seats} seater`}
                           >
                             <span className="truncate line-through">{car.name}</span>
-                            <span className="ml-1 flex items-center gap-0.5 flex-shrink-0">
-                              <span className={`w-2 h-2 rounded-full ${getSeatDotClass(car.seats)}`} />
-                              <span className={`w-2 h-2 rounded-full ${getDurationDotClass(sameDay)}`} />
-                            </span>
+                            {!past && (
+                              <span className="ml-1 flex items-center gap-0.5 flex-shrink-0">
+                                <span className={`w-2 h-2 rounded-full ${getSeatDotClass(car.seats)}`} />
+                                <span className={`w-2 h-2 rounded-full ${getDurationDotClass(sameDay)}`} />
+                              </span>
+                            )}
                           </div>
                         );
                       })}
@@ -467,14 +528,20 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
                         return (
                           <div
                             key={`u-${booking.id || bookingIndex}`}
-                            className="text-[10px] px-1 py-0.5 rounded flex items-center justify-between border bg-red-100 dark:bg-red-900/70 text-red-900 dark:text-red-100 border-red-300 dark:border-red-700"
+                            className={`text-[10px] px-1 py-0.5 rounded flex items-center justify-between border ${
+                              past
+                                ? pastChipClass
+                                : 'bg-red-100 dark:bg-red-900/70 text-red-900 dark:text-red-100 border-red-300 dark:border-red-700'
+                            }`}
                             title={`${booking.carName} booked`}
                           >
                             <span className="truncate line-through">{booking.carName}</span>
-                            <span className="ml-1 flex items-center gap-0.5 flex-shrink-0">
-                              <span className={`w-2 h-2 rounded-full ${getSeatDotClass(seats)}`} />
-                              <span className={`w-2 h-2 rounded-full ${getDurationDotClass(sameDay)}`} />
-                            </span>
+                            {!past && (
+                              <span className="ml-1 flex items-center gap-0.5 flex-shrink-0">
+                                <span className={`w-2 h-2 rounded-full ${getSeatDotClass(seats)}`} />
+                                <span className={`w-2 h-2 rounded-full ${getDurationDotClass(sameDay)}`} />
+                              </span>
+                            )}
                           </div>
                         );
                       })}
