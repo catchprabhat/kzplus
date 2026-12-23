@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Car, Calendar as CalendarIcon, X, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Car, Calendar as CalendarIcon, X, Clock, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Booking, CalendarDay } from '../types';
+import { listedCars } from '../data/cars';
+import type { Car as FleetCar } from '../types';
 
 interface LatestTripDates {
   startDate: string;
@@ -18,6 +20,22 @@ interface CalendarProps {
   bookings: Booking[];
   tripDatesMap?: Map<string, LatestTripDates>;
 }
+
+const normalizeName = (value: string) =>
+  value.toLowerCase().replace(/\s+/g, '').replace(/[^a-z0-9]/g, '');
+
+const findListedCar = (booking: Booking): FleetCar | undefined =>
+  listedCars.find((car) => car.id === booking.carId) ||
+  listedCars.find((car) => normalizeName(car.name) === normalizeName(booking.carName || '')) ||
+  listedCars.find((car) => {
+    const listed = normalizeName(car.name);
+    const booked = normalizeName(booking.carName || '');
+    return listed.includes(booked) || booked.includes(listed);
+  });
+
+const SEAT_CATEGORIES = Array.from(new Set(listedCars.map((car) => car.seats))).sort(
+  (a, b) => a - b
+);
 
 export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -79,8 +97,7 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
 
   const getBookingsForDate = (date: Date): Booking[] => {
     return bookings.filter(booking => {
-      // First filter out deleted bookings
-      if (booking.status === 'deleted') {
+      if (booking.status === 'deleted' || booking.status === 'cancelled') {
         return false;
       }
       
@@ -164,7 +181,7 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
   };
 
   const getPickupDropColor = (booking: Booking, isPickup: boolean, isDrop: boolean): string => {
-    const seats = getCarSeats(booking.carName); // Use the shared helper function
+    const seats = getCarSeats(booking.carName, booking.carId, booking.carSeats);
     
     if (isPickup && isDrop) {
       // Same day pickup and drop - use purple
@@ -206,16 +223,37 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
 
   // Add this function INSIDE the component, before the return statement
   // Add a shared helper function at the top level
-  const getCarSeats = (carName: string): number => {
-    const carSeatsMap: { [key: string]: number } = {
-      'Innova Crysta': 7,
-      'Tata Safari 2023': 7,
-      'Duster': 5,
-      'Baleno': 5,
-      'Polo': 5,
-      'Glanza': 5
-    };
-    return carSeatsMap[carName] || 5; // Default to 5 seats if not found
+  const getCarSeats = (carName: string, carId?: string, fallbackSeats?: number): number => {
+    const listed = listedCars.find(
+      (car) =>
+        (carId && car.id === carId) ||
+        normalizeName(car.name) === normalizeName(carName || '')
+    );
+    return listed?.seats || fallbackSeats || 5;
+  };
+
+  const getDayFleet = (dayBookings: Booking[]) => {
+    const bookedIds = new Set<string>();
+    const bookingByCarId = new Map<string, Booking>();
+
+    dayBookings.forEach((booking) => {
+      const listed = findListedCar(booking);
+      if (listed) {
+        bookedIds.add(listed.id);
+        bookingByCarId.set(listed.id, booking);
+      }
+    });
+
+    const bookedCars = listedCars.filter((car) => bookedIds.has(car.id));
+    const availableCars = listedCars.filter((car) => !bookedIds.has(car.id));
+    const unmatchedBookings = dayBookings.filter((booking) => !findListedCar(booking));
+    const seatStats = SEAT_CATEGORIES.map((seats) => ({
+      seats,
+      booked: bookedCars.filter((car) => car.seats === seats).length,
+      available: availableCars.filter((car) => car.seats === seats).length,
+    }));
+
+    return { bookedCars, availableCars, bookingByCarId, unmatchedBookings, seatStats };
   };
 
   // Remove or modify the getDateBackgroundColor function to always return neutral background
@@ -225,8 +263,24 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
   };
 
   // Add a new function to get individual car bar colors
+  const getSeatDotClass = (seats: number): string => {
+    if (seats === 5) return 'bg-blue-500';
+    if (seats === 7) return 'bg-orange-500';
+    return 'bg-slate-400';
+  };
+
+  const getDurationDotClass = (sameDay: boolean): string =>
+    sameDay
+      ? 'bg-black dark:bg-white'
+      : 'bg-purple-500';
+
+  const isSameDayTrip = (booking: Booking): boolean => {
+    const { pickup, drop } = getDisplayDates(booking);
+    return pickup.toDateString() === drop.toDateString();
+  };
+
   const getCarBarColor = (booking: Booking): string => {
-    const seats = getCarSeats(booking.carName);
+    const seats = getCarSeats(booking.carName, booking.carId, booking.carSeats);
     
     // Color coding based on vehicle type and seats for individual bars
     if (booking.carType === 'Electric') {
@@ -241,12 +295,9 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
   };
 
   const handleDateClick = (day: CalendarDay) => {
-    // Show modal on both mobile and desktop if there are bookings
-    if (day.bookings.length > 0) {
-      setSelectedDate(day.date);
-      setSelectedBookings(day.bookings);
-      setShowModal(true);
-    }
+    setSelectedDate(day.date);
+    setSelectedBookings(day.bookings);
+    setShowModal(true);
   };
 
   const closeModal = () => {
@@ -296,6 +347,8 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
     };
   };
 
+  const selectedFleet = selectedDate ? getDayFleet(selectedBookings) : null;
+
   return (
     <div className="bg-white dark:bg-dark-800 rounded-xl shadow-lg p-3 sm:p-6">
       {/* Responsive header */}
@@ -343,17 +396,13 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
             <div
               key={index}
               onClick={() => handleDateClick(day)}
-              className={`min-h-[60px] sm:min-h-[80px] md:min-h-[100px] p-1 sm:p-2 border border-gray-100 dark:border-dark-600 relative transition-all duration-200 ${
+              className={`min-h-[92px] sm:min-h-[360px] p-1 sm:p-2 border border-gray-100 dark:border-dark-600 relative transition-all duration-200 cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/20 ${
                 day.isCurrentMonth 
                   ? dateBackgroundColor || 'bg-white dark:bg-dark-800' 
                   : 'bg-gray-50 dark:bg-dark-700'
               } ${
                 day.date.toDateString() === new Date().toDateString()
                   ? 'ring-2 ring-blue-500 dark:ring-blue-400'
-                  : ''
-              } ${
-                day.bookings.length > 0
-                  ? 'cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:scale-105 active:scale-95'
                   : ''
               }`}
             >
@@ -366,48 +415,73 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
               }`}>
                 {day.date.getDate()}
               </div>
-              
-              {day.bookings.length > 0 && (
-                <div className="space-y-0.5 sm:space-y-1 relative z-10">
-                  {day.bookings.slice(0, window.innerWidth < 640 ? 2 : 3).map((booking, bookingIndex) => {
-                    const isPickup = isPickupDate(day.date, booking);
-                    const isDrop = isDropDate(day.date, booking);
-                    const colorClass = getPickupDropColor(booking, isPickup, isDrop);
-                    
-                    return (
-                      <div
-                        key={bookingIndex}
-                        className={`text-[10px] sm:text-xs px-0.5 sm:px-1 py-0.5 rounded flex items-center justify-between border ${colorClass}`}
-                        title={`${booking.carName} (${booking.carType}, ${booking.carSeats} seats) - ${booking.customerName}\nPickup: ${formatDateTime(booking.pickupDate)}\nDrop: ${formatDateTime(booking.dropDate)}`}
-                      >
-                        <div className="flex items-center min-w-0 flex-1">
-                          <Car className="w-2 h-2 sm:w-3 sm:h-3 mr-0.5 sm:mr-1 flex-shrink-0" />
-                          <span className="truncate text-[9px] sm:text-xs">
-                            <span className="sm:hidden">{booking.carName.slice(0, 4)}</span>
-                            <span className="hidden sm:inline">{booking.carName}</span>
-                          </span>
+
+              {(() => {
+                const { bookedCars, availableCars, bookingByCarId, unmatchedBookings, seatStats } = getDayFleet(day.bookings);
+                return (
+                  <>
+                    <div className="sm:hidden space-y-0.5 relative z-10">
+                      {seatStats.map((stat) => (
+                        <div
+                          key={stat.seats}
+                          className={`text-[10px] leading-tight font-semibold ${
+                            stat.booked > 0 ? 'text-blue-700 dark:text-blue-300' : 'text-gray-600 dark:text-gray-400'
+                          }`}
+                        >
+                          {stat.seats}s {stat.booked}/{stat.available}
                         </div>
-                        <div className="flex items-center ml-0.5 sm:ml-1 flex-shrink-0">
-                          {isPickup && isDrop && (
-                            <span className="text-[9px] sm:text-xs font-bold">P→D</span>
-                          )}
-                          {isPickup && !isDrop && (
-                            <span className="text-[9px] sm:text-xs font-bold">P</span>
-                          )}
-                          {isDrop && !isPickup && (
-                            <span className="text-[9px] sm:text-xs font-bold">D</span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {day.bookings.length > (window.innerWidth < 640 ? 2 : 3) && (
-                    <div className="text-[9px] sm:text-xs text-gray-600 dark:text-gray-400 text-center font-medium">
-                      +{day.bookings.length - (window.innerWidth < 640 ? 2 : 3)} more
+                      ))}
                     </div>
-                  )}
-                </div>
-              )}
+
+                    <div className="hidden sm:block space-y-0.5 relative z-10">
+                      {availableCars.map((car) => (
+                        <div
+                          key={`a-${car.id}`}
+                          className="text-[10px] px-1 py-0.5 rounded flex items-center border bg-emerald-50 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-700"
+                          title={`${car.name} available`}
+                        >
+                          <span className="truncate">{car.name}</span>
+                        </div>
+                      ))}
+                      {bookedCars.map((car) => {
+                        const booking = bookingByCarId.get(car.id);
+                        if (!booking) return null;
+                        const sameDay = isSameDayTrip(booking);
+                        return (
+                          <div
+                            key={`b-${car.id}`}
+                            className="text-[10px] px-1 py-0.5 rounded flex items-center justify-between border bg-red-100 dark:bg-red-900/70 text-red-900 dark:text-red-100 border-red-300 dark:border-red-700"
+                            title={`${car.name} booked${sameDay ? ' · same day' : ' · multi-day'} · ${car.seats} seater`}
+                          >
+                            <span className="truncate line-through">{car.name}</span>
+                            <span className="ml-1 flex items-center gap-0.5 flex-shrink-0">
+                              <span className={`w-2 h-2 rounded-full ${getSeatDotClass(car.seats)}`} />
+                              <span className={`w-2 h-2 rounded-full ${getDurationDotClass(sameDay)}`} />
+                            </span>
+                          </div>
+                        );
+                      })}
+                      {unmatchedBookings.map((booking, bookingIndex) => {
+                        const seats = getCarSeats(booking.carName, booking.carId, booking.carSeats);
+                        const sameDay = isSameDayTrip(booking);
+                        return (
+                          <div
+                            key={`u-${booking.id || bookingIndex}`}
+                            className="text-[10px] px-1 py-0.5 rounded flex items-center justify-between border bg-red-100 dark:bg-red-900/70 text-red-900 dark:text-red-100 border-red-300 dark:border-red-700"
+                            title={`${booking.carName} booked`}
+                          >
+                            <span className="truncate line-through">{booking.carName}</span>
+                            <span className="ml-1 flex items-center gap-0.5 flex-shrink-0">
+                              <span className={`w-2 h-2 rounded-full ${getSeatDotClass(seats)}`} />
+                              <span className={`w-2 h-2 rounded-full ${getDurationDotClass(sameDay)}`} />
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                );
+              })()}
             </div>
           );
         })}
@@ -428,7 +502,7 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 50 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="bg-white dark:bg-dark-800 rounded-2xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto shadow-2xl"
+              className="bg-white dark:bg-dark-800 rounded-2xl p-6 max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
@@ -449,91 +523,132 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
                 </button>
               </div>
 
-              {/* Bookings List */}
-              <div className="space-y-4">
-                {selectedBookings.map((booking, index) => {
-                  const isPickup = isPickupDate(selectedDate, booking);
-                  const isDrop = isDropDate(selectedDate, booking);
-                  const colorClass = getPickupDropColor(booking, isPickup, isDrop);
-                  
-                  return (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className={`p-4 rounded-xl border-2 ${colorClass}`}
-                    >
-                      {/* Car Info - Keep this section */}
-                      <div className="flex items-center mb-3">
-                        <Car className="w-5 h-5 mr-2 flex-shrink-0" />
-                        <div>
-                          <h4 className="font-semibold text-base">{booking.carName}</h4>
-                          <p className="text-sm opacity-75">
-                            {booking.carType} • {booking.carSeats} Seats
-                          </p>
-                        </div>
-                        <div className="ml-auto">
-                          {isPickup && isDrop && (
-                            <span className="bg-purple-100 dark:bg-purple-800 text-purple-800 dark:text-purple-200 px-2 py-1 rounded-full text-xs font-bold">
-                              Pickup & Drop
-                            </span>
-                          )}
-                          {isPickup && !isDrop && (
-                            <span className="bg-green-100 dark:bg-green-800 text-green-800 dark:text-green-200 px-2 py-1 rounded-full text-xs font-bold">
-                              Pickup Day
-                            </span>
-                          )}
-                          {isDrop && !isPickup && (
-                            <span className="bg-red-100 dark:bg-red-800 text-red-800 dark:text-red-200 px-2 py-1 rounded-full text-xs font-bold">
-                              Drop Day
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* REMOVE Customer Info section completely */}
-                      {/* No customer details or privacy message */}
-
-                      {/* Time Info - Keep this section */}
-                      <div className="mt-3 pt-3 border-t border-current border-opacity-20">
-                        <div className="flex items-center text-sm">
-                          <Clock className="w-4 h-4 mr-2 opacity-60" />
+              <div className="space-y-6">
+                <div>
+                  <h4 className="text-sm font-bold text-emerald-700 dark:text-emerald-300 mb-3">
+                    Available cars ({selectedFleet?.availableCars.length || 0})
+                  </h4>
+                  <div className="space-y-2">
+                    {(selectedFleet?.availableCars || []).map((car) => (
+                      <div
+                        key={car.id}
+                        className="p-3 rounded-xl border-2 border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20"
+                      >
+                        <div className="flex items-center">
+                          <CheckCircle2 className="w-5 h-5 mr-2 text-emerald-600 dark:text-emerald-300 flex-shrink-0" />
                           <div>
-                            {(() => {
-                              const { pickup, drop, isExtended } = getDisplayDates(booking);
-                              return (
-                                <>
-                                  <p><strong>Pickup:</strong> {formatDateTime(pickup)}</p>
-                                  <p><strong>Drop:</strong> {formatDateTime(drop)}</p>
-                                  {isExtended && (
-                                    <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                                      (Extended trip)
-                                    </p>
-                                  )}
-                                </>
-                              );
-                            })()}
+                            <h5 className="font-semibold text-gray-900 dark:text-white">{car.name}</h5>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              {car.type} • {car.seats} Seats • {car.transmission}
+                            </p>
                           </div>
                         </div>
                       </div>
+                    ))}
+                    {selectedFleet?.availableCars.length === 0 && (
+                      <p className="text-sm text-gray-500 dark:text-gray-400">No cars available on this date.</p>
+                    )}
+                  </div>
+                </div>
 
-                      {/* REMOVE Status section completely */}
-                      {/* Remove the entire status div */}
-                      {/* <div className="mt-3">
-                        <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${
-                          booking.status === 'confirmed' 
-                            ? 'bg-green-100 dark:bg-green-800 text-green-800 dark:text-green-200'
-                            : booking.status === 'pending'
-                            ? 'bg-yellow-100 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200'
-                            : 'bg-red-100 dark:bg-red-800 text-red-800 dark:text-red-200'
-                        }`}>
-                          {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
-                        </span>
-                      </div> */}
-                    </motion.div>
-                  );
-                })}
+                <div>
+                  <h4 className="text-sm font-bold text-red-700 dark:text-red-300 mb-3">
+                    Booked cars ({(selectedFleet?.bookedCars.length || 0) + (selectedFleet?.unmatchedBookings.length || 0)})
+                  </h4>
+                  <div className="space-y-4">
+                    {(selectedFleet?.bookedCars || []).map((car, index) => {
+                      const booking = selectedFleet?.bookingByCarId.get(car.id);
+                      if (!booking) return null;
+                      const isPickup = isPickupDate(selectedDate, booking);
+                      const isDrop = isDropDate(selectedDate, booking);
+                      const sameDay = isSameDayTrip(booking);
+
+                      return (
+                        <motion.div
+                          key={car.id}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.05 }}
+                          className="p-4 rounded-xl border-2 bg-red-100 dark:bg-red-900/70 text-red-900 dark:text-red-100 border-red-300 dark:border-red-700"
+                        >
+                          <div className="flex items-center mb-3">
+                            <Car className="w-5 h-5 mr-2 flex-shrink-0" />
+                            <div>
+                              <h4 className="font-semibold text-base line-through">{car.name}</h4>
+                              <p className="text-sm opacity-75">
+                                {car.type} • {car.seats} Seats
+                              </p>
+                            </div>
+                            <div className="ml-auto flex items-center gap-2">
+                              <span className={`w-3 h-3 rounded-full ${getSeatDotClass(car.seats)}`} title={car.seats === 7 ? '7-seater' : '5-seater'} />
+                              <span className={`w-3 h-3 rounded-full ${getDurationDotClass(sameDay)}`} title={sameDay ? 'Same day' : 'More than 1 day'} />
+                              {isPickup && isDrop && (
+                                <span className="bg-black dark:bg-white text-white dark:text-black px-2 py-1 rounded-full text-xs font-bold">
+                                  Same day
+                                </span>
+                              )}
+                              {isPickup && !isDrop && (
+                                <span className="bg-purple-100 dark:bg-purple-800 text-purple-800 dark:text-purple-200 px-2 py-1 rounded-full text-xs font-bold">
+                                  Pickup Day
+                                </span>
+                              )}
+                              {isDrop && !isPickup && (
+                                <span className="bg-purple-100 dark:bg-purple-800 text-purple-800 dark:text-purple-200 px-2 py-1 rounded-full text-xs font-bold">
+                                  Drop Day
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="mt-3 pt-3 border-t border-current border-opacity-20">
+                            <div className="flex items-center text-sm">
+                              <Clock className="w-4 h-4 mr-2 opacity-60" />
+                              <div>
+                                {(() => {
+                                  const { pickup, drop, isExtended } = getDisplayDates(booking);
+                                  return (
+                                    <>
+                                      <p><strong>Pickup:</strong> {formatDateTime(pickup)}</p>
+                                      <p><strong>Drop:</strong> {formatDateTime(drop)}</p>
+                                      {isExtended && (
+                                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                                          (Extended trip)
+                                        </p>
+                                      )}
+                                    </>
+                                  );
+                                })()}
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                    {(selectedFleet?.unmatchedBookings || []).map((booking, index) => {
+                      const seats = getCarSeats(booking.carName, booking.carId, booking.carSeats);
+                      const sameDay = isSameDayTrip(booking);
+                      return (
+                        <div
+                          key={booking.id || index}
+                          className="p-4 rounded-xl border-2 bg-red-100 dark:bg-red-900/70 text-red-900 dark:text-red-100 border-red-300 dark:border-red-700"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h4 className="font-semibold text-base line-through">{booking.carName}</h4>
+                              <p className="text-sm opacity-75">{booking.carType} • {seats} Seats</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className={`w-3 h-3 rounded-full ${getSeatDotClass(seats)}`} />
+                              <span className={`w-3 h-3 rounded-full ${getDurationDotClass(sameDay)}`} />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {(selectedFleet?.bookedCars.length || 0) + (selectedFleet?.unmatchedBookings.length || 0) === 0 && (
+                      <p className="text-sm text-gray-500 dark:text-gray-400">No cars booked on this date.</p>
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* Close Button */}
@@ -551,38 +666,33 @@ export const Calendar: React.FC<CalendarProps> = ({ bookings, tripDatesMap }) =>
       </AnimatePresence>
 
       {/* Responsive legend */}
-      <div className="mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-        <div className="flex items-center">
-          <div className="w-3 h-3 bg-green-100 dark:bg-green-800 border border-green-200 dark:border-green-600 rounded mr-2 flex-shrink-0"></div>
-          <span>Electric Vehicle</span>
+      <div className="mt-4 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600 dark:text-gray-300">
+        <div className="flex items-center sm:hidden">
+          <span>Mobile: booked/available, e.g. 5s 3/5</span>
+        </div>
+        <div className="hidden sm:flex items-center">
+          <div className="w-3 h-3 bg-emerald-50 dark:bg-emerald-900 border border-emerald-200 dark:border-emerald-700 rounded mr-2 flex-shrink-0"></div>
+          <span>Available car</span>
+        </div>
+        <div className="hidden sm:flex items-center">
+          <div className="w-3 h-3 bg-red-100 dark:bg-red-900 border border-red-300 dark:border-red-700 rounded mr-2 flex-shrink-0"></div>
+          <span>Booked (struck through)</span>
         </div>
         <div className="flex items-center">
-          <div className="w-3 h-3 bg-blue-100 dark:bg-blue-800 border border-blue-200 dark:border-blue-600 rounded mr-2 flex-shrink-0"></div>
-          <span>5-Seater Car</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-blue-500 mr-2 flex-shrink-0"></span>
+          <span>Blue dot: 5-seater</span>
         </div>
         <div className="flex items-center">
-          <div className="w-3 h-3 bg-red-100 dark:bg-red-800 border border-red-200 dark:border-red-600 rounded mr-2 flex-shrink-0"></div>
-          <span>7-Seater Car</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-orange-500 mr-2 flex-shrink-0"></span>
+          <span>Orange dot: 7-seater</span>
         </div>
         <div className="flex items-center">
-          <div className="w-3 h-3 bg-purple-100 dark:bg-purple-800 border border-purple-200 dark:border-purple-600 rounded mr-2 flex-shrink-0"></div>
-          <span>Same Day P→D</span>
-        </div>
-      </div>
-
-      {/* Responsive pickup/drop legend */}
-      <div className="mt-3 sm:mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
-        <div className="flex items-center">
-          <span className="font-bold mr-1">P</span>
-          <span>= Pickup Day</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-black dark:bg-white mr-2 flex-shrink-0"></span>
+          <span>Black/White dot: same day</span>
         </div>
         <div className="flex items-center">
-          <span className="font-bold mr-1">D</span>
-          <span>= Drop Day</span>
-        </div>
-        <div className="flex items-center">
-          <span className="font-bold mr-1">P→D</span>
-          <span>= Same Day Pickup & Drop</span>
+          <span className="w-2.5 h-2.5 rounded-full bg-purple-500 mr-2 flex-shrink-0"></span>
+          <span>Purple dot: more than 1 day</span>
         </div>
       </div>
     </div>
