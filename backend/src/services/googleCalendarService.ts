@@ -54,7 +54,7 @@ class GoogleCalendarService {
                     `🚗 Car: ${carName}\n` +
                     `📍 Pickup Location: ${pickupLocation}\n` +
                     `💰 Total Price: ₹${totalPrice}\n\n` +
-                    `Booking managed by A+ Auto Care`,
+                    `Booking managed by Jix Auto Care`,
         start: {
           dateTime: startDate.toISOString(),
           timeZone: 'Asia/Kolkata',
@@ -137,7 +137,7 @@ class GoogleCalendarService {
                     `🚗 Car: ${carName}\n` +
                     `📍 Pickup Location: ${pickupLocation}\n` +
                     `💰 Total Price: ₹${totalPrice}\n\n` +
-                    `Booking managed by A+ Auto Care`,
+                    `Booking managed by Jix Auto Care`,
         start: {
           dateTime: startDate.toISOString(),
           timeZone: 'Asia/Kolkata',

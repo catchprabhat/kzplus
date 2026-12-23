@@ -115,7 +115,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onLogin, loading = false }
             <p className="text-gray-600 dark:text-gray-300">
               {isLogin 
                 ? 'Sign in to access your bookings and manage your account' 
-                : 'Join DriveEasy to start booking cars and services'
+                : 'Join Jix Auto Care to start booking cars and services'
               }
             </p>
           </div>

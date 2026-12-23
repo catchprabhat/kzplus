@@ -43,7 +43,7 @@ export const ContactUs: React.FC = () => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  // DriveEasy office location (using a sample location - replace with actual coordinates)
+  // Jix Auto Care office location (using a sample location - replace with actual coordinates)
   const officeLocation = {
     lat: 40.7128,
     lng: -74.0060,
@@ -63,8 +63,8 @@ export const ContactUs: React.FC = () => {
     {
       icon: Mail,
       title: "Email Support",
-      primary: "support@driveeasy.com",
-      secondary: "info@driveeasy.com",
+      primary: "jixautocare@gmail.com",
+      secondary: "jixautocare@gmail.com",
       description: "Response within 2 hours",
       color: "text-green-600",
       bgColor: "bg-green-50"
@@ -292,7 +292,7 @@ export const ContactUs: React.FC = () => {
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="DriveEasy Office Location"
+                title="Jix Auto Care Office Location"
                 className="absolute inset-0"
               />
             </div>
@@ -370,13 +370,13 @@ export const ContactUs: React.FC = () => {
               </a>
               
               <a 
-                href="mailto:support@driveeasy.com" 
+                href="mailto:jixautocare@gmail.com" 
                 className="flex items-center p-3 bg-white bg-opacity-20 rounded-lg hover:bg-opacity-30 transition-colors"
               >
                 <Mail className="w-5 h-5 mr-3" />
                 <div>
                   <p className="font-medium">Email Support</p>
-                  <p className="text-sm opacity-90">support@driveeasy.com</p>
+                  <p className="text-sm opacity-90">jixautocare@gmail.com</p>
                 </div>
               </a>
               

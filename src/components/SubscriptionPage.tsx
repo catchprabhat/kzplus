@@ -401,7 +401,7 @@ export const SubscriptionPage: React.FC = () => {
             </div>
             <div>
               <h1 className="text-xl font-bold">Subscription Manager</h1>
-              <p className="text-purple-200 text-sm">KZ Plus Auto Care</p>
+              <p className="text-purple-200 text-sm">Jix Auto Care</p>
             </div>
           </div>
           {isAdmin && (

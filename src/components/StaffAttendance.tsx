@@ -312,7 +312,7 @@ export function StaffAttendance() {
           </div>
           <div>
             <h1 className="text-xl font-bold">Staff Attendance</h1>
-            <p className="text-blue-200 text-sm">KZ Plus Auto Care</p>
+            <p className="text-blue-200 text-sm">Jix Auto Care</p>
           </div>
         </div>
 

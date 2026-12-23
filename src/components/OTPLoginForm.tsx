@@ -264,7 +264,7 @@ export const OTPLoginForm: React.FC<OTPLoginFormProps> = ({ onLogin, loading = f
                 ? 'Please provide your full name to complete registration'
                 : isLogin 
                 ? 'Sign in with email verification for secure access' 
-                : 'Join A+ Auto Care with secure email verification'
+                : 'Join Jix Auto Care with secure email verification'
               }
             </p>
           </div>

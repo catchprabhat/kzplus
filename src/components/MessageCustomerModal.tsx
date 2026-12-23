@@ -46,7 +46,7 @@ export const MessageCustomerModal: React.FC<MessageCustomerModalProps> = ({
         hour12: true
       });
 
-      const draftedMessage = `Dear ${booking.customerName},\n\nYour booking details:\n🚗 Vehicle: ${booking.carName}\n📅 Pickup: ${pickupDate} at ${pickupTime}\n📅 Drop: ${dropDate} at ${dropTime}\n💰 Total: ₹${booking.totalPrice}\n\nFor any queries, please contact us.\n\nThank you for choosing KZPlus!`;
+      const draftedMessage = `Dear ${booking.customerName},\n\nYour booking details:\n🚗 Vehicle: ${booking.carName}\n📅 Pickup: ${pickupDate} at ${pickupTime}\n📅 Drop: ${dropDate} at ${dropTime}\n💰 Total: ₹${booking.totalPrice}\n\nFor any queries, please contact us.\n\nThank you for choosing Jix Auto Care!`;
 
       setMessage(draftedMessage);
     }

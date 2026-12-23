@@ -288,7 +288,7 @@ export const TermsAndConditions: React.FC = () => {
             Call Support: +917735537655
           </a>
           <a 
-            href="mailto:support@driveeasy.com" 
+            href="mailto:jixdriveblr@gmail.com" 
             className="bg-gray-700 dark:bg-dark-700 hover:bg-gray-600 dark:hover:bg-dark-600 text-white px-6 py-3 rounded-lg font-medium transition-colors"
           >
             Email: jixdriveblr@gmail.com

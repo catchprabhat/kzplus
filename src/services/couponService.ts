@@ -135,7 +135,7 @@ class CouponService {
     {
       id: '7',
       code: 'APLUSDISC30',
-      name: 'A Plus Special Discount',
+      name: 'Jix Special Discount',
       description: '30% off on service bookings',
       discountType: 'percentage',
       discountValue: 30,

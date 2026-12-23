@@ -31,7 +31,7 @@ class EmailService {
   private generateOTPEmailTemplate(
     otp: string
   ): { subject: string; html: string; text: string } {
-    const subject = '🔐 Your A+ Auto Care Login Code';
+    const subject = '🔐 Your Jix Auto Care Login Code';
 
     const html = `
       <!DOCTYPE html>
@@ -39,7 +39,7 @@ class EmailService {
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>A+ Auto Care Login Code</title>
+        <title>Jix Auto Care Login Code</title>
         <style>
           body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
           .header { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
@@ -53,7 +53,7 @@ class EmailService {
       </head>
       <body>
         <div class="header">
-          <h1>🚗 A+ Auto Care</h1>
+          <h1>🚗 Jix Auto Care</h1>
           <h2>Login Verification Code</h2>
           <p>Secure access to your account</p>
         </div>
@@ -62,7 +62,7 @@ class EmailService {
           <div class="otp-container">
             <h3 style="margin-top: 0; color: #1f2937;">Your Login Code</h3>
             <p style="color: #6b7280; margin-bottom: 20px;">
-              Enter this code to complete your login to A+ Auto Care
+              Enter this code to complete your login to Jix Auto Care
             </p>
             
             <div class="otp-code">${otp}</div>
@@ -76,7 +76,7 @@ class EmailService {
             <h4 style="margin-top: 0; color: #92400e;">🔒 Security Notice</h4>
             <ul style="color: #92400e; margin: 0; padding-left: 20px;">
               <li>Never share this code with anyone</li>
-              <li>A+ Auto Care will never ask for this code via phone or email</li>
+              <li>Jix Auto Care will never ask for this code via phone or email</li>
               <li>If you didn't request this code, please ignore this email</li>
             </ul>
           </div>
@@ -84,7 +84,7 @@ class EmailService {
           <div class="security-tips">
             <h4 style="margin-top: 0; color: #1e40af;">💡 Security Tips</h4>
             <ul style="color: #1e40af; margin: 0; padding-left: 20px; font-size: 14px;">
-              <li>Always log in from the official A+ Auto Care website</li>
+              <li>Always log in from the official Jix Auto Care website</li>
               <li>Use a strong, unique password for your account</li>
               <li>Log out from shared or public devices</li>
             </ul>
@@ -92,8 +92,8 @@ class EmailService {
         </div>
         
         <div class="footer">
-          <p><strong>A+ Auto Care - Your Car Service Partner</strong></p>
-          <p>📞 Support | 📧 kzplusmotors@gmail.com</p>
+          <p><strong>Jix Auto Care - Your Car Service Partner</strong></p>
+          <p>📞 Support | 📧 jixdriveblr@gmail.com</p>
           <p style="font-size: 12px; color: #9ca3af;">
             This is an automated security message. Please do not reply to this email.
           </p>
@@ -103,7 +103,7 @@ class EmailService {
     `;
 
     const text = `
-A+ Auto Care - Login Verification Code
+Jix Auto Care - Login Verification Code
 
 Your login code: ${otp}
 
@@ -111,7 +111,7 @@ This code will expire in ${this.OTP_EXPIRY_MINUTES} minutes.
 
 Security Notice:
 - Never share this code with anyone
-- A+ Auto Care will never ask for this code via phone or email
+- Jix Auto Care will never ask for this code via phone or email
 - If you didn't request this code, please ignore this email
 
 This is an automated security message.
@@ -151,7 +151,7 @@ This is an automated security message.
       try {
         // Send email using Resend
         const data = await this.resend.emails.send({
-          from: 'A+ Auto Care <noreply@jixautocare.in>', // Updated to use verified domain
+          from: 'Jix Auto Care <noreply@jixdriveblr.in>', // Updated to use verified domain
           to: email,
           subject: template.subject,
           html: template.html,
@@ -314,7 +314,7 @@ This is an automated security message.
         });
       };
 
-      const subject = '🔧 Booking Confirmed - A+ Auto Care Service';
+      const subject = '🔧 Booking Confirmed - Jix Auto Care Service';
       const adminSubject = '🔧 Booking Received - New Service Appointment';
 
       // Generate services list HTML
@@ -336,7 +336,7 @@ This is an automated security message.
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Service Booking Confirmation - A+ Auto Care</title>
+          <title>Service Booking Confirmation - Jix Auto Care</title>
           <style>
             body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
             .header { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
@@ -353,7 +353,7 @@ This is an automated security message.
         </head>
         <body>
           <div class="header">
-            <h1>🔧 A+ AUTO CARE</h1>
+            <h1>🔧 Jix Auto Care</h1>
             <h2>Booking Confirmed! 🎉</h2>
             <p>Your car service appointment has been scheduled</p>
           </div>
@@ -416,14 +416,14 @@ This is an automated security message.
             
             <div class="contact-info">
               <h4 style="margin-top: 0; color: #1e40af;">📞 Need Help?</h4>
-              <p style="margin: 5px 0;">📧 Email: kzplusmotors@gmail.com</p>
+              <p style="margin: 5px 0;">📧 Email: jixdriveblr@gmail.com</p>
               <p style="margin: 5px 0;">📱 Phone: +91-9876543210</p>
               <p style="margin: 5px 0; font-size: 14px; color: #6b7280;">Our team will contact you before the service</p>
             </div>
           </div>
           
           <div class="footer">
-            <p><strong>A+ AUTO CARE - Your Trusted Service Partner</strong></p>
+            <p><strong>Jix Auto Care - Your Trusted Service Partner</strong></p>
             <p style="font-size: 12px; color: #9ca3af;">
               This is an automated confirmation email. Please save this for your records.
             </p>
@@ -442,20 +442,20 @@ This is an automated security message.
       );
 
       const text = `
-A+ AUTO CARE - Service Booking Confirmation\n\nBooking Confirmed! 🔧🎉\n\nService Booking Details:\n- Customer Name: ${userName}\n- Email: ${userEmail}\n- Phone: ${userPhone}\n- Vehicle: ${vehicleNumber} (${vehicleType})\n- Service Date: ${formatDate(scheduledDate)}\n- Service Time: ${scheduledTime}\n\nServices Booked:\n${servicesListText}\n\nTotal Amount: ₹${totalPrice}\n${notes ? `\nAdditional Notes: ${notes}\n` : ''}\nThank you for choosing A+ Auto Care!\n\nNeed help? Contact us at kzplusmotors@gmail.com
+Jix Auto Care - Service Booking Confirmation\n\nBooking Confirmed! 🔧🎉\n\nService Booking Details:\n- Customer Name: ${userName}\n- Email: ${userEmail}\n- Phone: ${userPhone}\n- Vehicle: ${vehicleNumber} (${vehicleType})\n- Service Date: ${formatDate(scheduledDate)}\n- Service Time: ${scheduledTime}\n\nServices Booked:\n${servicesListText}\n\nTotal Amount: ₹${totalPrice}\n${notes ? `\nAdditional Notes: ${notes}\n` : ''}\nThank you for choosing Jix Auto Care!\n\nNeed help? Contact us at jixdriveblr@gmail.com
       `;
 
       const adminText = text.replace(
         'Booking Confirmed! 🔧🎉',
         'New Service Booking Received! 📋🔧'
       ).replace(
-        'Thank you for choosing A+ Auto Care!',
+        'Thank you for choosing Jix Auto Care!',
         'Please review this booking in your admin dashboard.'
       );
 
       // Send email to user
       const userEmailResult = await this.resend.emails.send({
-        from: 'JIXDRIVE <noreply@jixautocare.in>', // CHANGE THIS LINE
+        from: 'JIXDRIVE <noreply@jixdriveblr.in>', // CHANGE THIS LINE
         to: userEmail,
         subject: subject,
         html: html,
@@ -466,8 +466,8 @@ A+ AUTO CARE - Service Booking Confirmation\n\nBooking Confirmed! 🔧🎉\n\nSe
 
       // Send email to admin
       const adminEmailResult = await this.resend.emails.send({
-        from: 'JIXDRIVE <noreply@jixautocare.in>', // CHANGE THIS LINE
-        to: 'kzplusmotors@gmail.com',
+        from: 'JIXDRIVE <noreply@jixdriveblr.in>', // CHANGE THIS LINE
+        to: 'jixdriveblr@gmail.com',
         subject: adminSubject,
         html: adminHtml,
         text: adminText,
@@ -517,9 +517,9 @@ A+ AUTO CARE - Service Booking Confirmation\n\nBooking Confirmed! 🔧🎉\n\nSe
 
       const formatDate = (dateString: string) => formatBookingDateTime(dateString);
 
-      const subject = '🚗🎉 Your Booking is Confirmed - A+ Auto Care';
-      const adminSubject = '🚗📋 New Car Booking Received - A+ Auto Care';
-      const ownerSubject = `🚗📋 Your Car "${carName}" Has a New Booking! - A+ Auto Care`;
+      const subject = '🚗🎉 Your Booking is Confirmed - Jix Auto Care';
+      const adminSubject = '🚗📋 New Car Booking Received - Jix Auto Care';
+      const ownerSubject = `🚗📋 Your Car "${carName}" Has a New Booking! - Jix Auto Care`;
 
       const html = `
         <!DOCTYPE html>
@@ -527,7 +527,7 @@ A+ AUTO CARE - Service Booking Confirmation\n\nBooking Confirmed! 🔧🎉\n\nSe
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <title>Booking Confirmation - A+ Auto Care</title>
+          <title>Booking Confirmation - Jix Auto Care</title>
           <style>
             body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
             .header { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
@@ -685,7 +685,7 @@ Need help? Contact us at jixdriveblr@gmail.com
       );
       // Send email to user
       const userEmailResult = await this.resend.emails.send({
-        from: 'JIXDRIVE <noreply@jixautocare.in>',
+        from: 'JIXDRIVE <noreply@jixdriveblr.in>',
         to: userEmail,
         subject: subject,
         html: html,
@@ -696,7 +696,7 @@ Need help? Contact us at jixdriveblr@gmail.com
 
       // Send email to admin
       const adminEmailResult = await this.resend.emails.send({
-        from: 'JIXDRIVE <noreply@jixautocare.in>',
+        from: 'JIXDRIVE <noreply@jixdriveblr.in>',
         to: process.env.ADMIN_EMAIL || 'jixdriveblr@gmail.com',
 
         subject: adminSubject,
@@ -711,7 +711,7 @@ Need help? Contact us at jixdriveblr@gmail.com
       const adminEmailNormalized = (process.env.ADMIN_EMAIL || 'jixdriveblr@gmail.com').toLowerCase();
       if (ownerEmail && ownerEmail.trim() !== '' && ownerEmail.toLowerCase() !== adminEmailNormalized) {
         ownerEmailResult = await this.resend.emails.send({
-          from: 'JIXDRIVE <noreply@jixautocare.in>',
+          from: 'JIXDRIVE <noreply@jixdriveblr.in>',
           to: ownerEmail,
           subject: ownerSubject,
           html: ownerHtml,

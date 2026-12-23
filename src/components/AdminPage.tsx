@@ -68,7 +68,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onBackToHome }) => {
                 <Shield className="w-8 h-8 text-purple-600 dark:text-purple-400 mr-3" />
                 <div>
                   <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
-                    DriveEasy Admin
+                    Jix Auto Care Admin
                   </h1>
                   <p className="text-sm text-gray-600 dark:text-gray-300">
                     Car Submission Management
@@ -108,13 +108,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onBackToHome }) => {
           <div className="text-center">
             <div className="flex items-center justify-center mb-4">
               <Shield className="w-6 h-6 mr-2" />
-              <span className="text-xl font-bold">DriveEasy Admin</span>
+              <span className="text-xl font-bold">Jix Auto Care Admin</span>
             </div>
             <p className="text-gray-400 text-sm">
               Secure administrative interface for car submission management
             </p>
             <div className="mt-4 text-xs text-gray-500">
-              <p>&copy; 2025 DriveEasy. Admin Dashboard v1.0</p>
+              <p>&copy; 2025 Jix Auto Care. Admin Dashboard v1.0</p>
             </div>
           </div>
         </div>

@@ -106,7 +106,7 @@ class NotificationService {
       </head>
       <body>
         <div class="header">
-          <h1>🚗 DriveEasy</h1>
+          <h1>🚗 Jix Auto Care</h1>
           <h2>Booking Confirmation</h2>
           <p>Your car rental has been confirmed!</p>
         </div>
@@ -188,8 +188,8 @@ class NotificationService {
         </div>
         
         <div class="footer">
-          <p><strong>DriveEasy Car Rentals</strong></p>
-          <p>📞 1-800-DRIVE-EASY | 📧 support@driveeasy.com</p>
+          <p><strong>Jix Auto Care Car Rentals</strong></p>
+          <p>📞 1-800-DRIVE-EASY | 📧 jixautocare@gmail.com</p>
           <p>Available 24/7 for your convenience</p>
           <p style="font-size: 12px; color: #9ca3af;">
             This is an automated message. Please do not reply to this email.
@@ -200,7 +200,7 @@ class NotificationService {
     `;
 
     const text = `
-🚗 DriveEasy - Booking Confirmation
+🚗 Jix Auto Care - Booking Confirmation
 
 Dear ${booking.customerName},
 
@@ -222,10 +222,10 @@ Important Reminders:
 
 Contact Information:
 Phone: 1-800-DRIVE-EASY
-Email: support@driveeasy.com
+Email: jixautocare@gmail.com
 Available 24/7
 
-Thank you for choosing DriveEasy!
+Thank you for choosing Jix Auto Care!
     `;
 
     return { subject, html, text };
@@ -273,7 +273,7 @@ Thank you for choosing DriveEasy!
       </head>
       <body>
         <div class="header">
-          <h1>🔧 DriveEasy Services</h1>
+          <h1>🔧 Jix Auto Care Services</h1>
           <h2>Service Booking Confirmation</h2>
           <p>Your car service has been scheduled!</p>
         </div>
@@ -363,8 +363,8 @@ Thank you for choosing DriveEasy!
         </div>
         
         <div class="footer">
-          <p><strong>DriveEasy Car Services</strong></p>
-          <p>📞 1-800-DRIVE-EASY | 📧 support@driveeasy.com</p>
+          <p><strong>Jix Auto Care Car Services</strong></p>
+          <p>📞 1-800-DRIVE-EASY | 📧 jixautocare@gmail.com</p>
           <p>Professional car care services available 24/7</p>
           <p style="font-size: 12px; color: #9ca3af;">
             This is an automated message. Please do not reply to this email.
@@ -375,7 +375,7 @@ Thank you for choosing DriveEasy!
     `;
 
     const text = `
-🔧 DriveEasy Services - Service Booking Confirmation
+🔧 Jix Auto Care Services - Service Booking Confirmation
 
 Dear ${serviceBooking.customerName},
 
@@ -401,10 +401,10 @@ Service Preparation:
 
 Contact Information:
 Phone: 1-800-DRIVE-EASY
-Email: support@driveeasy.com
+Email: jixautocare@gmail.com
 Available 24/7
 
-Thank you for choosing DriveEasy Services!
+Thank you for choosing Jix Auto Care Services!
     `;
 
     return { subject, html, text };
@@ -467,7 +467,7 @@ Thank you for choosing DriveEasy Services!
       
       const pickupTime = formatIstTime(booking.pickupDate);
 
-      const message = `🚗 *DriveEasy - Booking Confirmed!*
+      const message = `🚗 *Jix Auto Care - Booking Confirmed!*
 
 Hi ${booking.customerName}! 👋
 
@@ -489,7 +489,7 @@ Your car rental booking has been confirmed:
 📞 Need help? Call 1-800-DRIVE-EASY
 Available 24/7!
 
-Thank you for choosing DriveEasy! 🙏`;
+Thank you for choosing Jix Auto Care! 🙏`;
 
       const whatsappData: WhatsAppMessage = {
         to: booking.customerPhone,
@@ -524,7 +524,7 @@ Thank you for choosing DriveEasy! 🙏`;
 
       const servicesText = serviceBooking.services.map(s => `• ${s.name} ($${s.price})`).join('\n');
 
-      const message = `🔧 *DriveEasy Services - Booking Confirmed!*
+      const message = `🔧 *Jix Auto Care Services - Booking Confirmed!*
 
 Hi ${serviceBooking.customerName}! 👋
 
@@ -550,7 +550,7 @@ ${serviceBooking.notes ? `📝 *Notes:* ${serviceBooking.notes}` : ''}
 📞 Need help? Call 1-800-DRIVE-EASY
 Available 24/7!
 
-Thank you for choosing DriveEasy Services! 🙏`;
+Thank you for choosing Jix Auto Care Services! 🙏`;
 
       const whatsappData: WhatsAppMessage = {
         to: serviceBooking.customerPhone,

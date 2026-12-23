@@ -72,7 +72,7 @@ class SMSService {
       });
 
       // Send SMS via Twilio
-      const message = `Your A+ Auto Care verification code is: ${otp}. This code will expire in ${this.OTP_EXPIRY_MINUTES} minutes.`;
+      const message = `Your Jix Auto Care verification code is: ${otp}. This code will expire in ${this.OTP_EXPIRY_MINUTES} minutes.`;
 
       const accountSid = process.env.TWILIO_ACCOUNT_SID;
       const authToken = process.env.TWILIO_AUTH_TOKEN;

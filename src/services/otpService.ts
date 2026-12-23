@@ -26,7 +26,7 @@ class OTPService {
 
   // Generate email template for OTP
   private generateOTPEmailTemplate(otp: string, email: string): { subject: string; html: string; text: string } {
-    const subject = '🔐 Your DriveEasy Login Code';
+    const subject = '🔐 Your Jix Auto Care Login Code';
     
     const html = `
       <!DOCTYPE html>
@@ -34,7 +34,7 @@ class OTPService {
       <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>DriveEasy Login Code</title>
+        <title>Jix Auto Care Login Code</title>
         <style>
           body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
           .header { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
@@ -48,7 +48,7 @@ class OTPService {
       </head>
       <body>
         <div class="header">
-          <h1>🚗 DriveEasy</h1>
+          <h1>🚗 Jix Auto Care</h1>
           <h2>Login Verification Code</h2>
           <p>Secure access to your account</p>
         </div>
@@ -57,7 +57,7 @@ class OTPService {
           <div class="otp-container">
             <h3 style="margin-top: 0; color: #1f2937;">Your Login Code</h3>
             <p style="color: #6b7280; margin-bottom: 20px;">
-              Enter this code to complete your login to DriveEasy
+              Enter this code to complete your login to Jix Auto Care
             </p>
             
             <div class="otp-code">${otp}</div>
@@ -71,7 +71,7 @@ class OTPService {
             <h4 style="margin-top: 0; color: #92400e;">🔒 Security Notice</h4>
             <ul style="color: #92400e; margin: 0; padding-left: 20px;">
               <li>Never share this code with anyone</li>
-              <li>DriveEasy will never ask for this code via phone or email</li>
+              <li>Jix Auto Care will never ask for this code via phone or email</li>
               <li>If you didn't request this code, please ignore this email</li>
             </ul>
           </div>
@@ -79,7 +79,7 @@ class OTPService {
           <div class="security-tips">
             <h4 style="margin-top: 0; color: #1e40af;">💡 Security Tips</h4>
             <ul style="color: #1e40af; margin: 0; padding-left: 20px; font-size: 14px;">
-              <li>Always log in from the official DriveEasy website</li>
+              <li>Always log in from the official Jix Auto Care website</li>
               <li>Use a strong, unique password for your account</li>
               <li>Log out from shared or public devices</li>
             </ul>
@@ -87,8 +87,8 @@ class OTPService {
         </div>
         
         <div class="footer">
-          <p><strong>DriveEasy - Secure Car Solutions</strong></p>
-          <p>📞 1-800-DRIVE-EASY | 📧 support@driveeasy.com</p>
+          <p><strong>Jix Auto Care - Secure Car Solutions</strong></p>
+          <p>📞 1-800-DRIVE-EASY | 📧 jixautocare@gmail.com</p>
           <p style="font-size: 12px; color: #9ca3af;">
             This is an automated security message. Please do not reply to this email.
           </p>
@@ -98,7 +98,7 @@ class OTPService {
     `;
 
     const text = `
-🚗 DriveEasy - Login Verification Code
+🚗 Jix Auto Care - Login Verification Code
 
 Your login code: ${otp}
 
@@ -106,11 +106,11 @@ This code will expire in 10 minutes.
 
 Security Notice:
 - Never share this code with anyone
-- DriveEasy will never ask for this code via phone or email
+- Jix Auto Care will never ask for this code via phone or email
 - If you didn't request this code, please ignore this email
 
 For support: 1-800-DRIVE-EASY
-Email: support@driveeasy.com
+Email: jixautocare@gmail.com
 
 This is an automated security message.
     `;

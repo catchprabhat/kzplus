@@ -2,7 +2,7 @@
 export const ADMIN_EMAILS = [
   'catchprabhat@gmail.com',
   'little.mishra23@gmail.com',
-  'kzplusmotors@gmail.com',
+  'jixautocare@gmail.com',
   'jixdriveblr@gmail.com',
   'zpluscarcare@gmail.com',
   'kvkumarsg@gmail.com',
