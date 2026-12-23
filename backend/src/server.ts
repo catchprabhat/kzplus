@@ -15,6 +15,7 @@ import serviceRoutes from './routes/services';
 import bookingRoutes from './routes/bookings';
 import adminRoutes from './routes/admin';
 import vehiclesRoutes from './routes/vehicles'; // Add this import
+import publicAvailabilityRouter from './routes/publicAvailability';
 
 // backend/.env first so local/prod DB URL is not overwritten by a stale root .env
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -65,6 +66,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/vehicles', vehiclesRoutes);
 app.use('/api/car-bookings', carBookingsRouter);
 app.use('/api/coupons', couponRoutes);
+app.use('/api/public', publicAvailabilityRouter);
 
 // Add this at the end to actually start the server
 app.listen(PORT, () => {

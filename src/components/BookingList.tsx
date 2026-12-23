@@ -220,6 +220,7 @@ export const BookingList: React.FC<BookingListProps> = ({
         { key: 'sonet', type: 'SUV' },
         { key: 'duster', type: 'SUV' },
         { key: 'thar', type: 'SUV' },
+        { key: 'nexon', type: 'SUV' },
         { key: 'baleno', type: 'Hatchback' },
         { key: 'polo', type: 'Hatchback' },
         { key: 'liva', type: 'Hatchback' },

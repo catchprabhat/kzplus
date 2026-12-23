@@ -3,7 +3,7 @@ import { Car } from '../types';
 import safariKA from '../images/safari-KA.jpeg';
 import dusterKA from '../images/duster-KA.jpg';
 import duster1 from '../images/duster1.jpg';
-import baleno from '../images/balenoo.jpg';
+// import baleno from '../images/balenoo.jpg';
 import balenoAuto from '../images/balenoAuto.png';
 // import Poloo from '../images/polo.jpg';
 import PoloNew from '../images/poloNew.png';
@@ -18,6 +18,7 @@ import tataPunch from '../images/tatapunch.jpg';
 import whiteBaleno from '../images/whitebaleno.jpg';
 import citroenAircross from '../images/citroen-aircross.jpg';
 import thar from '../images/thar.jpg';
+import nexon26 from '../images/nexon26.jpeg';
 
 export const cars: Car[] = [
   {
@@ -106,23 +107,23 @@ export const cars: Car[] = [
     ownerEmail: 'jixdriveblr@gmail.com',
     subscription: 1800
   },
-  {
-    id: '6',
-    name: 'Baleno 18',
-    image: baleno,
-    type: 'Hatchback',
-    seats: 5,
-    transmission: 'Manual',
-    fuel: 'Petrol',
-    pricePerDay: 3000,
-    pricePerHour: 150,
-    features: ['Auto Climate Control'],
-    available: true,
-    isSubscribed: false,
-    ownerName: 'Admin',
-    ownerEmail: 'niranjanpp1971@gmail.com',
-    subscription: 1500
-  },
+  // {
+  //   id: '6',
+  //   name: 'Baleno 18',
+  //   image: baleno,
+  //   type: 'Hatchback',
+  //   seats: 5,
+  //   transmission: 'Manual',
+  //   fuel: 'Petrol',
+  //   pricePerDay: 3000,
+  //   pricePerHour: 150,
+  //   features: ['Auto Climate Control'],
+  //   available: true,
+  //   isSubscribed: false,
+  //   ownerName: 'Admin',
+  //   ownerEmail: 'niranjanpp1971@gmail.com',
+  //   subscription: 1500
+  // },
   // {
   //   id: '7',
   //   name: 'Polo Grey',
@@ -303,7 +304,7 @@ export const cars: Car[] = [
     fuel: 'Petrol',
     pricePerDay: 4000,
     pricePerHour: 200,
-    features: ['Auto Climate Control'],
+    features: ['Auto Climate Control','Premium Audio'],
     available: true,
     isSubscribed: false,
     ownerName: 'Admin',
@@ -326,6 +327,23 @@ export const cars: Car[] = [
     ownerName: 'Admin',
     ownerEmail: 'jixdriveblr@gmail.com',
     subscription: 3000
+  },
+  {
+    id: '19',
+    name: 'Nexon 26',
+    image: nexon26,
+    type: 'SUV',
+    seats: 5,
+    transmission: 'Manual',
+    fuel: 'Diesel',
+    pricePerDay: 4000,
+    pricePerHour: 300,
+    features: ['Auto Climate Control','Sun Roof'],
+    available: true,
+    isSubscribed: false,
+    ownerName: 'Admin',
+    ownerEmail: 'jixdriveblr@gmail.com',
+    subscription: 2000
   }
 ];
 
